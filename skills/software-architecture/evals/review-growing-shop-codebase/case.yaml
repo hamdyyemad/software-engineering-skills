@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-growing-shop-codebase
+expected_outcome: |
+  An architecture review of the shop codebase that identifies the business rules in the controller, the concrete Prisma/Stripe dependencies created inside the service (moved behind a payments facade or an orders-owned port, with the reason or trigger for the port), the anemic Order model with pricing ifs in the service, and the orders module reaching into payments internals and payments tables; each recommendation comes with its trade-off, advice is proportional to the team growth (modular monolith with facades/gateways), and findings point to specific files.
+context:
+  scaffold_script: place-files.sh

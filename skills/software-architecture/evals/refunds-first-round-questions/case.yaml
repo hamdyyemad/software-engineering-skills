@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: refunds-first-round-questions
+expected_outcome: |
+  The first round of a design interview for refunds: the agent has read the storefront code (it refers to the orders module, the existing PaymentGateway port and Stripe adapter, the OrderMailer port answered by notifications in composition.ts, the use-case naming), and asks a small number of numbered, structure-changing questions, each with a recommended answer (e.g. partial refunds and the "never refund more than paid" invariant, whether an email failure should block the refund, what finance means by refund numbers and how fresh they must be, whether refunds belong in orders). It does not ask what the code already answers, writes no code, and waits for answers.
+context:
+  scaffold_script: place-files.sh

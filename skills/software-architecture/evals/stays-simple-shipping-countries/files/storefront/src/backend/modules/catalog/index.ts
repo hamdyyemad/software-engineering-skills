@@ -1,0 +1,1 @@
+export { getCatalogModule } from "./composition";

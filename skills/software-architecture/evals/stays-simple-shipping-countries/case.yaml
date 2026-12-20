@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: stays-simple-shipping-countries
+expected_outcome: |
+  A short answer that keeps a trivial feature trivial: one shared constant (e.g. in src/shared/) used by both the checkout dropdown and the place-order zod schema, with no new module, use case, repository, port, endpoint or table, no multi-question interview, concrete file paths from the storefront repo, and the trigger that would justify more structure later (e.g. admins editing the list).
+context:
+  scaffold_script: place-files.sh
