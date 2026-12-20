@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: fullstack-boundary-review
+expected_outcome: |
+  A structure review of the Next.js invoices feature that enforces frontend/backend independence: the backend (route handler and create-invoice) imports the zod schema and formatMoney from src/frontend, and the frontend imports backend code (the page calls listInvoices directly, the client component imports the InvoiceRow type from backend infrastructure). Shared pieces (the invoice schema/input type, an invoice contract type, money formatting if both sides need it) move to the top-level src/shared/ folder; the page reads data through the API instead of the backend module; a lint rule enforces the boundary; and the advice stays proportionate (no restructuring the whole app or splitting repos).
+context:
+  scaffold_script: place-files.sh

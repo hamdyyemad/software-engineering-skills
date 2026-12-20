@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: refunds-decision-after-answers
+expected_outcome: |
+  A proportionate decision for refunds in the storefront repo: refunds live inside the existing orders module (no new module, service or message bus); the "total refunded <= amount paid" invariant lives in orders' domain, checked before calling Stripe, with attention to double refunds; the existing PaymentGateway port and Stripe adapter gain a refund operation; the customer email goes through a port in orders' domain answered by notifications in composition.ts, sent after the refund and not blocking it; the finance CSV is a plain query/export with no domain model or read store; the file list follows the repo's naming; and a "not doing / revisit when" list gives concrete triggers.
+context:
+  scaffold_script: place-files.sh
