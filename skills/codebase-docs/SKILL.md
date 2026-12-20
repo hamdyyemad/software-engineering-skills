@@ -27,7 +27,7 @@ The repo has no `<docs>/portal.json` with a `documentedAt` field. (If it has one
 
 2. **Propose an outline and stop.** Write nothing before the developer agrees. The outline lists:
    - **Portal name**: how the portal will title itself ("Acme docs").
-   - **Docs folder**: `docs/` unless it is taken. It is taken when `docs/index.html` belongs to something else, or when `docs/` is a site generator's source (`docusaurus.config.*` or `mkdocs.yml` at the root; `.vitepress/` or `_config.yml` inside). If it is taken, propose another folder (e.g. `project-docs/`) and say why.
+   - **Docs folder**: `docs/` unless it is taken. It is taken when `docs/index.html` belongs to something else, or when `docs/` is a site generator's source or a published site. That means `docusaurus.config.*` or `mkdocs.yml` at the root, or `.vitepress/`, `.vuepress/`, `_config.yml` (Jekyll), `conf.py` (Sphinx), `.nojekyll` or `CNAME` (GitHub Pages) inside `docs/`. Treat any other site generator's config you find the same way. If it is taken, propose another folder (e.g. `project-docs/`) and say why.
    - **Business flows**: numbered in the order a user meets them, one line each.
    - **Technical docs**: path and one line each, only for the folders the project needs.
    - **Existing docs**: the fate of each one: **keep**, **fix** (what is wrong), **move** (with `git mv`, so history is kept) or **archive** (to `technical/archive/`, with a dated note).

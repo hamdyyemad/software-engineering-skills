@@ -198,13 +198,21 @@ export function checkLinks(docs, docsDir) {
 
 const MARKER = /^<!--\s*diagram:\s*([^\s>]+)\s*-->[ \t]*$/;
 
-/** A flowchart line with its labels taken out, so a word inside a label isn't read as a node id. */
+/**
+ * A flowchart line with its label and edge text emptied, so a word inside a label isn't read as
+ * a node id. A shape's opening bracket stays, so `call[…]` still reads as a node with a shape.
+ */
 function withoutLabels(line) {
   return line
     .replace(/"[^"]*"/g, '""')
     .replace(/--\s+[^>]*?\s+(-->|---)/g, " $1 ")
+    .replace(/-\.\s+.*?\s+\.->/g, " -.-> ")
+    .replace(/==\s+.*?\s+==>/g, " ==> ")
     .replace(/\|[^|]*\|/g, "")
-    .replace(/\[[^\]]*\]|\([^)]*\)|\{[^}]*\}|>[^\]]*\]/g, "");
+    .replace(/\[[^\]]*\]/g, "[]")
+    .replace(/\([^)]*\)/g, "()")
+    .replace(/\{[^}]*\}/g, "{}")
+    .replace(/(\w)>[^\]]*\]/g, "$1>]"); // an asymmetric node id>label], not an arrow's >
 }
 
 /** Every ```mermaid block in a doc: its name (from the marker before it), the lines it covers, its body. */
@@ -269,7 +277,8 @@ export function lintDiagrams(docs) {
           if (/^\s*(click|style|linkStyle)\b/.test(line)) continue;
           const bare = withoutLabels(line);
           for (const m of bare.matchAll(/:::([\w-]+)/g)) used.push({ name: m[1], n });
-          if (/(^|[^\w-])call(?![\w-])/.test(bare.replace(/:::[\w-]+/g, "")))
+          // Mermaid rejects "call" as a bare node id (followed by a space, &, ; or the end), not call[…] or call(…).
+          if (/(^|[^\w-])call(?=\s|$|;|&)/.test(bare.replace(/:::[\w-]+/g, "")))
             at(n, 'reserved node id "call" (Mermaid reads it as a keyword; rename the node)');
         }
         const reported = new Set();

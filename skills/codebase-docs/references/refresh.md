@@ -42,9 +42,9 @@ Use this on a repo whose `<docs>/portal.json` has `documentedAt`, the commit the
    ```
    If nothing needs changing, say so, and only offer to set `documentedAt` to HEAD.
 
-4. **Make the agreed changes, and only those.** Edit the smallest span that is now wrong. Keep the doc's structure, its other sentences, and its diagram names, because notes are anchored to quotes and diagrams are featured by name. Update `## Sources` when files moved. An archived doc goes to `technical/archive/` with `git mv`, under a first line "Archived YYYY-MM-DD: <why>". A new flow takes the next free number and a row in the business README.
+4. **Make the agreed changes, and only those.** Edit the smallest span that is now wrong. Keep the doc's structure, its other sentences, and its diagram names, because notes are anchored to quotes and diagrams are featured by name. Update `## Sources` when files moved. An archived doc goes to `technical/archive/` with `git mv`, under a first line "Archived YYYY-MM-DD: <why>". Archiving is a move, so move its history file too (step 5). A new flow takes the next free number and a row in the business README.
 
-5. **Move the notes with a renamed doc.** Notes live in `.visualizer-history/<doc path>.jsonl` (for `business/03-x.md`, the file is `.visualizer-history/business/03-x.md.jsonl`). When a doc moves, move its history file to the new path, in the same change:
+5. **Move the notes with a renamed, moved or archived doc.** Notes live in `.visualizer-history/<doc path>.jsonl` (for `business/03-x.md`, the file is `.visualizer-history/business/03-x.md.jsonl`). When a doc moves, move its history file to the new path, in the same change:
    ```bash
    git mv docs/technical/backend/queue.md docs/technical/backend/jobs.md
    git mv .visualizer-history/technical/backend/queue.md.jsonl .visualizer-history/technical/backend/jobs.md.jsonl
