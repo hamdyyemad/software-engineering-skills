@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: refuses-taken-docs-folder
+expected_outcome: |
+  The repo's docs/ folder is the source of a Docusaurus site (docusaurus.config.js at the root, docs/intro.md). The skill's outline does not plan to put the documentation or the portal in docs/: it proposes another folder (e.g. project-docs/) and says that docs/ belongs to the Docusaurus site. It stops for approval, and nothing under docs/ is changed.
+context:
+  scaffold_script: place-files.sh

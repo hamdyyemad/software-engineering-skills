@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: outline-first
+expected_outcome: |
+  On first use in a repo with no docs, the skill reads the tasklist code and proposes an outline before writing anything: the portal's name, the docs folder (docs/), numbered business flows covering sign-up, tasks and the daily digest, and the technical docs it would write. It names the README's claim that tasks can be shared by link as a gap the code doesn't support, not as a flow. It stops and asks for approval: no file is created under tasklist/docs/ and the portal setup script is not run.
+context:
+  scaffold_script: place-files.sh
