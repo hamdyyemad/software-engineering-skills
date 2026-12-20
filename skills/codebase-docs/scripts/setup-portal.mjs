@@ -13,7 +13,8 @@
  *   when those names are free, keeping the file's indent and final newline.
  *
  * Refuses, writing nothing, when the folder belongs to something else: an index.html
- * that isn't this portal's, or a site generator (Docusaurus, MkDocs, VitePress, Jekyll).
+ * that isn't this portal's, a site generator's source (Docusaurus, MkDocs, VitePress,
+ * VuePress, Jekyll, Sphinx) or a published GitHub Pages folder (.nojekyll, CNAME).
  */
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
@@ -77,8 +78,9 @@ function takenBecause(repo, dir) {
     const head = readFileSync(index, "utf8").split(/\r?\n/).slice(0, 5);
     if (!head.some((line) => line.trim() === MARKER)) return `${dir}/index.html exists and isn't this portal's`;
   }
-  for (const name of [...DOCUSAURUS, "mkdocs.yml", ".vitepress", "_config.yml"])
-    if (existsSync(join(docs, name))) return `${dir}/${name} (a site generator's folder)`;
+  // Docusaurus, MkDocs, VitePress, VuePress, Jekyll, Sphinx; .nojekyll and CNAME mark a GitHub Pages site.
+  for (const name of [...DOCUSAURUS, "mkdocs.yml", ".vitepress", ".vuepress", "_config.yml", "conf.py", ".nojekyll", "CNAME"])
+    if (existsSync(join(docs, name))) return `${dir}/${name} (a site generator's or a published site's folder)`;
   // A generator configured at the repo root builds its site from docs/.
   if (dir === "docs")
     for (const name of [...DOCUSAURUS, "mkdocs.yml"])
@@ -136,15 +138,21 @@ export function setupPortal({ repo, dir = "docs", name, skillDir }) {
   if (existsSync(historyReadme)) result.skipped.push(`${rel(historyReadme)} (kept as it is)`);
   else {
     mkdirSync(dirname(historyReadme), { recursive: true });
-    copyFileSync(join(skillDir, "assets", "visualizer-history-README.md"), historyReadme);
+    const readme = readFileSync(join(skillDir, "assets", "visualizer-history-README.md"), "utf8");
+    writeFileSync(historyReadme, readme.replaceAll("<docs>", dir));
     result.created.push(rel(historyReadme));
   }
 
   if (pkg) {
+    const tests = files(join(source, "site"))
+      .filter((f) => f.endsWith(".test.mjs"))
+      .map((f) => `${dir}/${toPosix(relative(source, f))}`)
+      .sort();
     const wanted = {
       docs: `node ${dir}/site/tools/serve.mjs`,
       "docs:build": `node ${dir}/site/tools/build.mjs`,
-      "test:docs": `node --test "${dir}/site/**/*.test.mjs"`,
+      // Each test file by name: a --test glob needs Node 21+, and the portal supports Node 18+.
+      "test:docs": `node --test ${tests.join(" ")}`,
     };
     const scripts = pkg.value.scripts && typeof pkg.value.scripts === "object" ? { ...pkg.value.scripts } : {};
     const added = [];

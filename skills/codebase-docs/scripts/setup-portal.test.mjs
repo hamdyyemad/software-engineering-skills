@@ -60,7 +60,7 @@ test("adds the three package.json scripts when free, keeping indent and final ne
     start: "node app.js",
     docs: "node docs/site/tools/serve.mjs",
     "docs:build": "node docs/site/tools/build.mjs",
-    "test:docs": 'node --test "docs/site/**/*.test.mjs"',
+    "test:docs": "node --test docs/site/lib/notes.test.mjs docs/site/tools/bundle.test.mjs docs/site/tools/serve.test.mjs",
   });
   assert.ok(result.created.includes("package.json scripts: docs, docs:build, test:docs"));
 });
@@ -119,6 +119,10 @@ test("refuses a site generator's folder", () => {
     ["mkdocs.yml", (r) => writeFileSync(join(r, "mkdocs.yml"), "site_name: x\n")],
     ["_config.yml", (r) => { mkdirSync(join(r, "docs")); writeFileSync(join(r, "docs", "_config.yml"), "theme: x\n"); }],
     [".vitepress", (r) => mkdirSync(join(r, "docs", ".vitepress"), { recursive: true })],
+    ["conf.py", (r) => { mkdirSync(join(r, "docs")); writeFileSync(join(r, "docs", "conf.py"), "project = 'x'\n"); }],
+    [".vuepress", (r) => mkdirSync(join(r, "docs", ".vuepress"), { recursive: true })],
+    [".nojekyll", (r) => { mkdirSync(join(r, "docs")); writeFileSync(join(r, "docs", ".nojekyll"), ""); }],
+    ["CNAME", (r) => { mkdirSync(join(r, "docs")); writeFileSync(join(r, "docs", "CNAME"), "docs.example.com\n"); }],
   ];
   for (const [found, make] of cases) {
     const r = repo();
@@ -143,4 +147,21 @@ test("installs into another folder with --dir project-docs", () => {
   setupPortal({ repo: r, dir: "project-docs", name: "Acme", skillDir });
   assert.ok(existsSync(join(r, "project-docs", "index.html")));
   assert.equal(JSON.parse(read(r, "package.json")).scripts.docs, "node project-docs/site/tools/serve.mjs");
+});
+
+test("the test:docs script names every shipped test file, so it runs on Node 18 and 20 (no --test glob)", () => {
+  const r = repo();
+  writeFileSync(join(r, "package.json"), "{}\n");
+  setupPortal({ repo: r, name: "Acme", skillDir });
+  const script = JSON.parse(read(r, "package.json")).scripts["test:docs"];
+  assert.equal(script.includes("*"), false);
+  for (const f of script.split(" ").slice(2)) assert.ok(existsSync(join(r, f)), f);
+});
+
+test("the history README it installs is neutral and names this install's server command", () => {
+  const r = repo();
+  setupPortal({ repo: r, dir: "project-docs", name: "Acme", skillDir });
+  const text = read(r, ".visualizer-history", "README.md");
+  assert.match(text, /node project-docs\/site\/tools\/serve\.mjs/);
+  assert.doesNotMatch(text, /pnpm|Jobak|Steel|company-research|<docs>/i);
 });

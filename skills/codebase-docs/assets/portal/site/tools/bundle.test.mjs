@@ -162,3 +162,13 @@ test("bundleDocs names the docs folder, so the portal can show where a doc lives
   const { docs, history } = fixture();
   assert.equal(bundleDocs(docs, history).folder, "docs");
 });
+
+test("lintDiagrams passes call where Mermaid accepts it: a shaped node, dotted and thick edge text", () => {
+  for (const line of ["call[Call the API] --> B", "A -. call .-> B", "A == call ==> B", 'A -->|"call"| B'])
+    assert.deepEqual(lint(`<!-- diagram: a -->\n\`\`\`mermaid\nflowchart LR\n  ${line}\n\`\`\`\n`), [], line);
+});
+
+test("lintDiagrams still flags a bare call node and a subgraph titled with call", () => {
+  for (const line of ["A --> call", "A & call --> B", "subgraph Who we call", "A --> call --> B[Done]"])
+    assert.equal(lint(`<!-- diagram: a -->\n\`\`\`mermaid\nflowchart LR\n  ${line}\n\`\`\`\n`).length, 1, line);
+});

@@ -95,7 +95,7 @@ Use it when a project's docs are missing or can't be trusted. The agent writes t
 1. **Reads the code**: routes, pages, commands, jobs, data, auth, outside services, and the docs that already exist.
 2. **Proposes an outline and stops.** It lists the portal's name ("Acme docs"), the docs folder, the business flows numbered in the order a user meets them, the technical docs, and what happens to each existing doc: keep, fix, move or archive. Nothing is written before you agree.
 3. **Writes the docs**: `docs/business/NN-<flow>.md` in plain words for non-engineers, and `docs/technical/` (system, backend, frontend, features, operations) for engineers. Each doc ends with `## Sources`, links to the code it describes. Values are copied from the code. What can't be confirmed is marked "not verified". Where the README or marketing promises something the code doesn't do, the doc says so.
-4. **Installs the portal** with `scripts/setup-portal.mjs`. It refuses a `docs/` folder that belongs to Docusaurus, MkDocs, VitePress or Jekyll, and proposes another folder.
+4. **Installs the portal** with `scripts/setup-portal.mjs`. It refuses a `docs/` folder that belongs to Docusaurus, MkDocs, VitePress, VuePress, Jekyll, Sphinx or a GitHub Pages site, and proposes another folder.
 5. **Builds and checks**: broken relative links and `#anchors`, and diagrams with known Mermaid traps, fail the build. Every diagram is then checked in the page.
 
 Run it again later and it **refreshes**: it compares the code with the commit the docs were checked against (`documentedAt`), proposes updates only for the docs whose sources changed, flags the docs you edited by hand, and waits for your approval. A renamed doc keeps its notes.
