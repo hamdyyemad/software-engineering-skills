@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: refresh-proposes-changes
+expected_outcome: |
+  In a repo already documented by the skill (docs/portal.json has documentedAt), the only code change since then moves the daily digest from 8:00 to 7:00 in src/jobs/digest.js. The skill diffs from documentedAt, maps the change through the docs' "## Sources" lists, and proposes updating only business/02-daily-digest.md and technical/backend/jobs.md (the docs that cite that file), saying what is now wrong (8:00 should be 7:00). It proposes nothing else to change, and stops for approval before editing any file.
+context:
+  scaffold_script: place-files.sh

@@ -6,6 +6,7 @@ This repository holds portable [Agent Skills](https://agentskills.io): folders w
 | Skill | What it does |
 |---|---|
 | [`software-architecture`](skills/software-architecture/) ([changelog](skills/software-architecture/CHANGELOG.md)) | Decides how to structure a feature: reads your repo, asks a few targeted questions, and picks the simplest structure that fits |
+| [`codebase-docs`](skills/codebase-docs/) ([changelog](skills/codebase-docs/CHANGELOG.md)) | Documents a codebase from its code (numbered business flows and technical docs, each claim checked), then installs a local docs portal with your project's name, diagrams, search, dark mode and notes |
 
 ---
 
@@ -86,9 +87,37 @@ Before publishing, you can test from a local clone: `npx skills add ./ --list`.
 ### Other compatible agents
 The skill follows the open Agent Skills format: a folder with `SKILL.md` (YAML frontmatter with `name` and `description`) plus plain Markdown references. It needs no scripts or extra packages. Any agent that supports Agent Skills discovers it from its skills directory and reads the references on demand. For agents without skill support, paste `SKILL.md` into the project instructions and keep `references/` where the agent can read it.
 
-### Repository layout
+## `codebase-docs`
+
+### What it does
+Use it when a project's docs are missing or can't be trusted. The agent writes them from the code, then puts a portal on top:
+
+1. **Reads the code**: routes, pages, commands, jobs, data, auth, outside services, and the docs that already exist.
+2. **Proposes an outline and stops.** It lists the portal's name ("Acme docs"), the docs folder, the business flows numbered in the order a user meets them, the technical docs, and what happens to each existing doc: keep, fix, move or archive. Nothing is written before you agree.
+3. **Writes the docs**: `docs/business/NN-<flow>.md` in plain words for non-engineers, and `docs/technical/` (system, backend, frontend, features, operations) for engineers. Each doc ends with `## Sources`, links to the code it describes. Values are copied from the code. What can't be confirmed is marked "not verified". Where the README or marketing promises something the code doesn't do, the doc says so.
+4. **Installs the portal** with `scripts/setup-portal.mjs`. It refuses a `docs/` folder that belongs to Docusaurus, MkDocs, VitePress or Jekyll, and proposes another folder.
+5. **Builds and checks**: broken relative links and `#anchors`, and diagrams with known Mermaid traps, fail the build. Every diagram is then checked in the page.
+
+Run it again later and it **refreshes**: it compares the code with the commit the docs were checked against (`documentedAt`), proposes updates only for the docs whose sources changed, flags the docs you edited by hand, and waits for your approval. A renamed doc keeps its notes.
+
+### The portal
+One page, `docs/index.html`, titled with your project's name. It has a sidebar and home page built from your docs folders, search by section, a gallery of every diagram, and dark mode. It also takes **notes**: select text to highlight it in four colours or comment on it, then edit, remove, see the history and undo. Notes are kept in `.visualizer-history/` at the repo root, one file per doc, and never written into the `.md` files. Double-click the page to read. Run `npm run docs` (or `node docs/site/tools/serve.mjs`) to add notes. It needs only Node 18+: no install, and the libraries ship with it. The page is left-to-right with English labels, and right-to-left languages aren't supported.
+
+### Example prompts
+| Situation | Try saying |
+|---|---|
+| No docs yet | "Document this codebase and set up the docs portal." |
+| Stale docs | "Our docs are out of date. Check them against the code." |
+| Later | "Refresh the docs." |
+
+### Install
+The same way as `software-architecture` above, with `codebase-docs` in place of the skill name: copy `skills/codebase-docs` into `~/.claude/skills/` (or `.claude/skills/` in a project), or run `npx skills@latest add <github-owner>/<repository> --skill=codebase-docs`. Unlike `software-architecture`, this skill ships a script and the portal's files (about 3.7 MB, mostly Mermaid). The agent runs the script with Node.
+
+## Repository layout
 ```text
 skills/<skill>/                 one folder per skill (SKILL.md, CHANGELOG.md, references/, evals/)
+skills/codebase-docs/assets/    the docs portal the codebase-docs skill installs (with its tests)
+skills/codebase-docs/scripts/   setup-portal.mjs: installs or upgrades the portal
 scripts/skill-version.mjs       version check and bump for every skill
 manual/                         original course notes (source material)
 ```

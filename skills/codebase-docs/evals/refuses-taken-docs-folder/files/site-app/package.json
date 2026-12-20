@@ -1,0 +1,16 @@
+{
+  "name": "site-app",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "digest": "node src/jobs/run-digest.js",
+    "docs": "docusaurus start",
+    "docs:build": "docusaurus build"
+  },
+  "devDependencies": {
+    "@docusaurus/core": "3.6.3",
+    "@docusaurus/preset-classic": "3.6.3"
+  }
+}
