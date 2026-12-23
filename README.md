@@ -1,39 +1,112 @@
 # software-engineering-mastery
 An engineering-driven skills framework &amp; professional software development methodology.
 
-This repository holds portable [Agent Skills](https://agentskills.io): folders with a `SKILL.md` that AI coding agents (Claude Code, Cursor, Codex, and other compatible agents) discover and load on demand.
+Portable [Agent Skills](https://agentskills.io) for real projects. Each skill is a folder with a `SKILL.md`, and AI coding agents load it on demand: Claude Code, Cursor, Codex, GitHub Copilot and [other compatible agents](#other-agents).
 
-| Skill | What it does |
-|---|---|
-| [`software-architecture`](skills/software-architecture/) ([changelog](skills/software-architecture/CHANGELOG.md)) | Decides how to structure a feature: reads your repo, asks a few targeted questions, and picks the simplest structure that fits |
-| [`codebase-docs`](skills/codebase-docs/) ([changelog](skills/codebase-docs/CHANGELOG.md)) | Documents a codebase from its code (numbered business flows and technical docs, each claim checked), then installs a local docs portal with your project's name, diagrams, search, dark mode and notes |
+| Skill | What it does | Use it when you say… |
+|---|---|---|
+| [**software-architecture**](skills/software-architecture/) · [changelog](skills/software-architecture/CHANGELOG.md) | Decides how to structure a feature: reads your repo, asks a few targeted questions, and picks the simplest structure that fits | "How should I structure refunds?" · "Is this over-engineered?" |
+| [**codebase-docs**](skills/codebase-docs/) · [changelog](skills/codebase-docs/CHANGELOG.md) | Documents a codebase from its code (business flows and technical docs, each claim checked), then installs a local docs portal with diagrams, search and notes | "Document this codebase" · "Refresh the docs" |
+
+**Contents:** [Quick start](#quick-start) · [Install](#install) · [Update or remove](#update-or-remove) · [Using a skill](#using-a-skill) · [The skills](#the-skills) · [Contributing](#contributing) · [Versioning](#versioning)
 
 ---
 
-## `software-architecture`
+## Quick start
 
-### What it does
-Use it in real projects, before you build a feature. Instead of lecturing about patterns, the agent works like a senior colleague at the whiteboard:
+From your project folder:
 
-1. **Looks before it asks.** It reads your architecture docs, folder layout, wiring and one similar feature. It never asks something the code can answer, and your repo's conventions always win.
-2. **Triages.** Trivial work gets a few lines of advice and no interview: a constant, plain CRUD, a UI tweak.
-3. **Interviews in short rounds** when the feature isn't trivial. It asks only the questions that would change the structure, numbered, each with a recommended answer you can accept with "yes".
-4. **Decides.** It picks the lowest rung that the answers justify, and gives you the shape, why, the files to add or change, what it is deliberately *not* doing and when to revisit that, and the trade-offs.
+```bash
+npx skills@latest add hamdyyemad/software-engineering-skills
+```
+
+The [Skills CLI](https://github.com/vercel-labs/skills) lists the skills in this repo, asks which ones you want and for which agents, and copies them into your project. Then open your agent and ask, for example, *"How should I structure this feature?"*. You need [Node.js](https://nodejs.org) 22 or later.
+
+## Install
+
+Every command below works for any skill in this repo, including ones added later. Swap in a skill name from the [table above](#software-engineering-mastery), or run `npx skills@latest add hamdyyemad/software-engineering-skills --list` to see what's available.
+
+### With the Skills CLI (recommended)
+
+| I want to… | Run |
+|---|---|
+| Pick skills and agents interactively | `npx skills@latest add hamdyyemad/software-engineering-skills` |
+| Install one skill in this project | `npx skills@latest add hamdyyemad/software-engineering-skills --skill software-architecture` |
+| Install several skills | `npx skills@latest add hamdyyemad/software-engineering-skills --skill software-architecture codebase-docs` |
+| Install every skill | `npx skills@latest add hamdyyemad/software-engineering-skills --skill '*'` |
+| Install for all my projects (user level) | add `-g`, e.g. `npx skills@latest add hamdyyemad/software-engineering-skills --skill software-architecture -g` |
+| Choose which agents get it | add `--agent claude-code cursor codex` (or `--agent '*'` for every supported agent) |
+| Skip the prompts (scripts, CI) | add `-y` |
+
+**Where the files go:**
+- **Project install:** the agent's own folder in your project. For Claude Code that's `.claude/skills/<skill>/`, so commit it to share the skill with your team.
+- **User-level install (`-g`):** your home folder, e.g. `~/.claude/skills/<skill>/`.
+
+### Manually, without Node (Claude Code)
+
+Clone the repo once, then copy the skills you want.
+
+**macOS / Linux:**
+```bash
+git clone https://github.com/hamdyyemad/software-engineering-skills.git
+mkdir -p ~/.claude/skills
+
+# one skill
+cp -r software-engineering-skills/skills/software-architecture ~/.claude/skills/
+
+# or every skill
+cp -r software-engineering-skills/skills/* ~/.claude/skills/
+```
+
+**Windows (PowerShell):**
+```powershell
+git clone https://github.com/hamdyyemad/software-engineering-skills.git
+New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+
+# one skill
+Copy-Item -Recurse software-engineering-skills\skills\software-architecture "$HOME\.claude\skills\"
+
+# or every skill
+Copy-Item -Recurse software-engineering-skills\skills\* "$HOME\.claude\skills\"
+```
+
+To install for a single project instead, copy into that project's `.claude/skills/` folder. To pick up new versions later, `git pull` in the clone and copy again.
+
+### Other agents
+The skills use the open Agent Skills format: `SKILL.md` with YAML frontmatter, plus plain Markdown references, and scripts only where a skill needs them. The Skills CLI installs them into each agent's skills folder automatically, with `--agent <name>`. For an agent without skill support, paste the skill's `SKILL.md` into its project instructions and keep the skill folder where the agent can read it.
+
+## Update or remove
+
+```bash
+npx skills@latest update                           # update installed skills to the latest release
+npx skills@latest remove software-architecture     # remove one skill
+npx skills@latest list                             # see what's installed
+```
+
+Add `-g` to act on user-level installs. Each skill's `CHANGELOG.md` lists what changed between versions.
+
+## Using a skill
+
+- **Automatically:** just ask. Your agent reads each installed skill's description and loads the skill when your request matches.
+- **Explicitly in Claude Code:** type `/` and the skill name, e.g. `/software-architecture how should I structure refunds?`
+- **Other agents:** name it in your request, e.g. "use the codebase-docs skill to document this repo".
+
+Check what Claude Code has loaded with `/skills`. Start a new session after installing.
+
+---
+
+## The skills
+
+### software-architecture
+
+**Decides how to structure a feature before you build it.** It works like a senior colleague at the whiteboard, not a lecturer:
+
+1. **Looks before it asks.** It reads your architecture docs, folder layout, wiring and one similar feature, and never asks something the code can answer.
+2. **Keeps simple things simple.** Trivial work, like a constant, plain CRUD or a UI tweak, gets a few lines of advice and no interview.
+3. **Interviews in short rounds.** It asks only the questions that change the structure, numbered, each with a recommended answer you can accept with "yes".
+4. **Decides.** You get the shape, why, the files to add or change, what it's deliberately *not* doing and when to revisit that, and the trade-offs.
 5. **Builds it after you agree**, in your repo's style.
 
-The ladder runs from *in place* → *thin route plus data function* → *use case plus repository* → *domain rules in the model* → *port plus adapter* → *new module* → *events between modules* → *separate service*. Every step up needs a concrete reason: a business invariant, several entry points, an outside vendor, data ownership, money, and so on. "We might need it later" doesn't count.
-
-In full-stack frameworks such as Next.js it also enforces one fixed rule: **the backend never depends on the frontend**. The frontend talks to the backend only through its API, and anything both sides need (contracts, schemas, constants) lives in a top-level shared folder such as `src/shared/`.
-
-It also **reviews existing code for right-sizing**: missing structure where a real need exists (rules in routes, modules reaching into each other's tables) and excess structure where none does (single-implementation interfaces, sinkhole services, unused events).
-
-### What it's built on
-- **Course knowledge**, distilled into decision material: layered, dependency inversion and composition root, ports and adapters, onion and clean, domain modeling, modular monolith with facade vs gateway, module integration styles, CQRS and eventual consistency, testing strategies.
-- **The author's own projects** as the house style:
-  - [people-board](https://github.com/hamdyyemad/people-board/tree/phase-1/core/employees): a full Clean core for a rule-heavy domain.
-  - jobak: a lighter modular monolith where each module uses only the layers it needs.
-
-### Example prompts
 | Situation | Try saying |
 |---|---|
 | New feature | "We need to add refunds through Stripe with a customer email. How should I structure it?" |
@@ -42,106 +115,127 @@ It also **reviews existing code for right-sizing**: missing structure where a re
 | Two modules | "Orders needs the customer's loyalty tier from the accounts module. How should they talk?" |
 | Review | "Is the structure of src/backend/modules/billing over-engineered?" |
 
-### How to invoke it
-- **Automatic:** ask how to structure a feature, or where code should live. Compatible agents load the skill from its description.
-- **Explicit (Claude Code):** `/software-architecture how should I structure refunds?`
-- **Other agents:** mention it by name ("use the software-architecture skill to…").
+<details>
+<summary><b>How it decides, the full-stack rule, and what it's built on</b></summary>
 
-### Install in Claude Code
-Personal (available in every project):
-```bash
-# from a clone of this repository
-mkdir -p ~/.claude/skills
-cp -r skills/software-architecture ~/.claude/skills/
-```
-Project-only (commit it with the project):
-```bash
-mkdir -p .claude/skills
-cp -r /path/to/this-repo/skills/software-architecture .claude/skills/
-```
-Windows PowerShell (personal):
-```powershell
-New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
-Copy-Item -Recurse skills\software-architecture "$HOME\.claude\skills\"
-```
-Start a new Claude Code session, then check with `/skills`.
+**The ladder of structure.** It picks the lowest rung your answers justify:
+*in place* → *thin route + data function* → *use case + repository* → *domain rules in the model* → *port + adapter* → *new module* → *events between modules* → *separate service*.
 
-### Install with the Vercel Skills CLI (`npx skills`)
-Once this repository is on GitHub:
-```bash
-# into the current project, for the agents the CLI detects
-npx skills@latest add <github-owner>/<repository> --skill=software-architecture
+Every step up needs a concrete reason: a business invariant, several entry points, an outside vendor, data ownership, money. "We might need it later" doesn't count.
 
-# globally (user level) for Claude Code only
-npx skills@latest add <github-owner>/<repository> --skill=software-architecture -g --agent claude-code
+**Full-stack rule** (Next.js, Nuxt, SvelteKit, Remix):
+- The backend never imports frontend code.
+- The frontend talks to the backend only through its API.
+- Anything both sides need (contracts, schemas, constants) lives in a top-level shared folder such as `src/shared/`.
 
-# for several agents at once, or for every supported agent
-npx skills@latest add <github-owner>/<repository> --skill=software-architecture --agent claude-code cursor
-npx skills@latest add <github-owner>/<repository> --skill=software-architecture --agent '*'
+**Reviews in both directions.** It flags missing structure where a real need exists (rules in routes, modules reaching into each other's tables). It also flags excess structure where none does (single-implementation interfaces, sinkhole services, unused events).
 
-# see what the repository offers without installing
-npx skills@latest add <github-owner>/<repository> --list
-```
-Before publishing, you can test from a local clone: `npx skills add ./ --list`.
+**Built on:**
+- A software architecture course, distilled into decision material: layered, ports and adapters, clean/onion, domain modeling, modular monolith, module integration, CQRS, testing strategy.
+- The author's projects as the house style:
+  - [people-board](https://github.com/hamdyyemad/people-board/tree/phase-1/core/employees), a full Clean core.
+  - jobak, a lighter modular monolith.
 
-### Other compatible agents
-The skill follows the open Agent Skills format: a folder with `SKILL.md` (YAML frontmatter with `name` and `description`) plus plain Markdown references. It needs no scripts or extra packages. Any agent that supports Agent Skills discovers it from its skills directory and reads the references on demand. For agents without skill support, paste `SKILL.md` into the project instructions and keep `references/` where the agent can read it.
+More: [skills/software-architecture](skills/software-architecture/).
+</details>
 
-## `codebase-docs`
+### codebase-docs
 
-### What it does
-Use it when a project's docs are missing or can't be trusted. The agent writes them from the code, then puts a portal on top:
+**Documents a codebase from its code, then puts a local docs portal on top.** Use it when a project's docs are missing or can't be trusted.
 
-1. **Reads the code**: routes, pages, commands, jobs, data, auth, outside services, and the docs that already exist.
-2. **Proposes an outline and stops.** It lists the portal's name ("Acme docs"), the docs folder, the business flows numbered in the order a user meets them, the technical docs, and what happens to each existing doc: keep, fix, move or archive. Nothing is written before you agree.
-3. **Writes the docs**: `docs/business/NN-<flow>.md` in plain words for non-engineers, and `docs/technical/` (system, backend, frontend, features, operations) for engineers. Each doc ends with `## Sources`, links to the code it describes. Values are copied from the code. What can't be confirmed is marked "not verified". Where the README or marketing promises something the code doesn't do, the doc says so.
-4. **Installs the portal** with `scripts/setup-portal.mjs`. It refuses a `docs/` folder that belongs to Docusaurus, MkDocs, VitePress, VuePress, Jekyll, Sphinx or a GitHub Pages site, and proposes another folder.
-5. **Builds and checks**: broken relative links and `#anchors`, and diagrams with known Mermaid traps, fail the build. Every diagram is then checked in the page.
+1. **Reads the code:** routes, pages, commands, jobs, data, auth, outside services, and the existing docs.
+2. **Proposes an outline and stops.** It covers the portal's name, the business flows numbered in the order a user meets them, the technical docs, and what happens to each existing doc. Nothing is written before you agree.
+3. **Writes the docs:**
+   - `docs/business/NN-<flow>.md` in plain words for non-engineers.
+   - `docs/technical/` for engineers.
 
-Run it again later and it **refreshes**: it compares the code with the commit the docs were checked against (`documentedAt`), proposes updates only for the docs whose sources changed, flags the docs you edited by hand, and waits for your approval. A renamed doc keeps its notes.
+   Every claim links to the code it describes. Anything it can't confirm is marked "not verified".
+4. **Installs the portal and builds it.** Broken links and broken diagrams fail the build.
 
-### The portal
-One page, `docs/index.html`, titled with your project's name. It has a sidebar and home page built from your docs folders, search by section, a gallery of every diagram, and dark mode. It also takes **notes**: select text to highlight it in four colours or comment on it, then edit, remove, see the history and undo. Notes are kept in `.visualizer-history/` at the repo root, one file per doc, and never written into the `.md` files. Double-click the page to read. Run `npm run docs` (or `node docs/site/tools/serve.mjs`) to add notes. It needs only Node 18+: no install, and the libraries ship with it. The page is left-to-right with English labels, and right-to-left languages aren't supported.
+Run it again later and it **refreshes** only the docs whose code changed, keeping your notes.
 
-### Example prompts
 | Situation | Try saying |
 |---|---|
 | No docs yet | "Document this codebase and set up the docs portal." |
 | Stale docs | "Our docs are out of date. Check them against the code." |
 | Later | "Refresh the docs." |
 
-### Install
-The same way as `software-architecture` above, with `codebase-docs` in place of the skill name: copy `skills/codebase-docs` into `~/.claude/skills/` (or `.claude/skills/` in a project), or run `npx skills@latest add <github-owner>/<repository> --skill=codebase-docs`. Unlike `software-architecture`, this skill ships a script and the portal's files (about 3.7 MB, mostly Mermaid). The agent runs the script with Node.
+<details>
+<summary><b>The portal, and what it needs</b></summary>
 
-## Repository layout
+**The page:** one file, `docs/index.html`, titled with your project's name. It has:
+- a sidebar and home page built from your docs folders;
+- search by section;
+- a gallery of every diagram;
+- dark mode.
+
+**Notes:** select text to highlight it in four colours or comment on it, then edit, remove, see the history and undo. Notes are kept in `.visualizer-history/` at the repo root, one file per doc, and never written into the `.md` files.
+
+**Opening it:**
+- Double-click the page to read.
+- Run `npm run docs` (or `node docs/site/tools/serve.mjs`) to add notes.
+
+**Requirements and limits:**
+- Needs Node 18+, with no install; the libraries ship with the skill.
+- The page is left-to-right with English labels. Right-to-left languages aren't supported.
+- The skill ships a script and the portal's files (about 3.7 MB, mostly Mermaid), and the agent runs the script with Node.
+- It refuses a `docs/` folder that belongs to Docusaurus, MkDocs, VitePress, VuePress, Jekyll, Sphinx or a GitHub Pages site, and proposes another folder.
+
+More: [skills/codebase-docs](skills/codebase-docs/).
+</details>
+
+---
+
+## Contributing
+
+`main` is protected, so every change goes through a pull request, and the repository owner reviews and merges it.
+
+1. Create a branch, e.g. `feat/<skill>-<change>`.
+2. Make the change, then record it under `## [Unreleased]` in the skill's `CHANGELOG.md`.
+3. Run `node scripts/skill-version.mjs check`.
+4. Open a pull request against `main`.
+
+### Adding a new skill
+1. Create `skills/<skill-name>/SKILL.md`. The folder name must match `name:` in the frontmatter (kebab-case), and the frontmatter needs a `description` that says when to use the skill, plus:
+   ```yaml
+   metadata:
+     version: "0.1.0"   # or "1.0.0" if it's ready
+   ```
+2. Add `skills/<skill-name>/CHANGELOG.md` with `## [Unreleased]` and a first release heading.
+3. Put details in `references/`, helpers in `scripts/`, and test cases in `evals/`, only as needed.
+4. Add a row to the [skills table](#software-engineering-mastery) and a short section under [The skills](#the-skills).
+5. Check that the CLI finds it: `npx skills@latest add ./ --list`.
+
+Once it's merged, it installs the same way as the others, with no extra setup.
+
+### Repository layout
 ```text
-skills/<skill>/                 one folder per skill (SKILL.md, CHANGELOG.md, references/, evals/)
+skills/<skill>/                 one folder per skill: SKILL.md, CHANGELOG.md, and references/, scripts/, assets/, evals/ as needed
 skills/codebase-docs/assets/    the docs portal the codebase-docs skill installs (with its tests)
-skills/codebase-docs/scripts/   setup-portal.mjs: installs or upgrades the portal
 scripts/skill-version.mjs       version check and bump for every skill
+.github/CODEOWNERS              reviews required from the repository owner
 manual/                         original course notes (source material)
 ```
 
 ## Versioning
 
-Every skill in `skills/` is versioned on its own with [Semantic Versioning](https://semver.org/). Each skill has two version records, and the check script keeps them in sync:
-- `metadata.version` in its `SKILL.md` frontmatter. This is the field the Agent Skills format provides for it.
-- The newest release heading in its own `CHANGELOG.md`, which follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Each skill has its own version, using [Semantic Versioning](https://semver.org/). The version lives in two places, and the check script keeps them in sync:
+- `metadata.version` in the skill's `SKILL.md` frontmatter.
+- The newest release heading in the skill's `CHANGELOG.md` ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
 | Bump | When the change… | Examples |
 |---|---|---|
 | **MAJOR** | Changes what users get back or how they must use the skill | A different workflow or output format, a removed capability, a renamed skill |
-| **MINOR** | Adds something without breaking existing use | A new reference file, a new pattern or rule, wider triggering |
+| **MINOR** | Adds something without breaking existing use | A new reference file, a new rule, wider triggering |
 | **PATCH** | Fixes without changing behavior on purpose | Wording, typos, broken links, evals only |
 
-**Releasing a change:**
-1. Describe it under `## [Unreleased]` in the skill's `CHANGELOG.md`.
-2. Run `node scripts/skill-version.mjs bump <skill> <major|minor|patch>`. This moves the notes under a dated heading and updates `SKILL.md`.
-3. Commit, then tag the release as `<skill>@<version>`, e.g. `git tag software-architecture@1.1.0`. Tags are per skill, so each skill releases independently.
+```bash
+node scripts/skill-version.mjs check                          # verify every skill (run before committing, or in CI)
+node scripts/skill-version.mjs list                           # print every skill's version
+node scripts/skill-version.mjs bump software-architecture minor   # release: moves Unreleased notes under a dated heading
+```
 
-**Adding a new skill:** start its `SKILL.md` frontmatter with `metadata:` / `version: "0.1.0"` (or `"1.0.0"` if it's ready), and add a `CHANGELOG.md` with `## [Unreleased]` and a first release heading.
-
-`node scripts/skill-version.mjs check` verifies every skill. It fails if a skill has no version, if the version isn't valid SemVer, if the changelog is missing, or if the changelog and `SKILL.md` disagree. Run it before committing, or in CI. `list` prints every skill's version. The script needs only Node.
+After the release is merged, tag it per skill, e.g. `git tag software-architecture@1.2.0 && git push --tags`. The script needs only Node.
 
 ## License
 [MIT](LICENSE)
