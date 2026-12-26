@@ -4,6 +4,11 @@ All notable changes to this skill. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-27
+### Fixed
+- The portal works in a repo whose `package.json` sets `"type": "module"`. There, Node loaded `site/lib/notes.js` as an ES module, so it had no `this`: `serve.mjs` crashed on start and the notes code had no API. The portal now ships `site/lib/package.json` marking that folder CommonJS, and setup copies it with the rest.
+- `SKILL.md` says `--name` is the project's name alone, since the portal adds "docs" itself (a name ending in "docs" showed as "… docs docs").
+
 ## [1.0.0] - 2026-12-20
 ### Added
 - A documenting workflow: read the code, propose an outline (portal name, docs folder, numbered business flows, technical docs, the fate of each existing doc) and stop for approval, then write, verify, install the portal, build and report.

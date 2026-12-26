@@ -2,7 +2,7 @@
 name: codebase-docs
 description: Documents a codebase from its code, then installs a local docs portal on top. Reads the code, proposes an outline (numbered business flows, technical docs, what happens to existing docs) and stops for approval. Then it writes the docs, checks every claim against the code, and installs the portal. The portal is a single page with the project's name, diagrams, search, dark mode, and notes (highlights and comments) kept in .visualizer-history/, never in the .md files. A later run refreshes only what the code changed. Use it when the developer says "document this codebase", "document this project", "write docs for", "set up a docs portal", "refresh the docs", "update the docs", or "the docs are out of date", or wants to understand a codebase through written flows and diagrams. Works with any language or framework.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Codebase docs: document a project from its code
@@ -44,7 +44,7 @@ The repo has no `<docs>/portal.json` with a `documentedAt` field. (If it has one
    ```bash
    node <skill>/scripts/setup-portal.mjs --repo . --name "<Name>" [--dir <folder>]
    ```
-   `<skill>` is the folder this `SKILL.md` is in. Setup copies the portal into the docs folder. It creates `portal.json` and `.visualizer-history/README.md`, and adds the `docs`, `docs:build` and `test:docs` scripts to `package.json` when those names are free. It refuses a taken folder and writes nothing in that case. Then fill `<docs>/portal.json`:
+   `<Name>` is the project's name alone, such as "Acme": the portal adds "docs" after it in the title and the top bar. `<skill>` is the folder this `SKILL.md` is in. Setup copies the portal into the docs folder. It creates `portal.json` and `.visualizer-history/README.md`, and adds the `docs`, `docs:build` and `test:docs` scripts to `package.json` when those names are free. It refuses a taken folder and writes nothing in that case. Then fill `<docs>/portal.json`:
    - `tagline`: one plain sentence on what the project does for its users;
    - `home.diagrams`: the names of the two or three diagrams the home page should feature (usually the journey and the system context);
    - `documentedAt`: the output of `git rev-parse HEAD`.
