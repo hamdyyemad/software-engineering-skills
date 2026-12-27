@@ -1,4 +1,5 @@
 import { strict as assert } from "node:assert";
+import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -41,6 +42,19 @@ test("ships the portal's own tests, which the test:docs script runs", () => {
   const r = repo();
   setupPortal({ repo: r, name: "Acme", skillDir });
   assert.ok(existsSync(join(r, "docs", "site", "tools", "bundle.test.mjs")));
+});
+
+test("the portal's scripts load in a repo whose package.json says \"type\": \"module\"", () => {
+  const r = repo();
+  writeFileSync(join(r, "package.json"), JSON.stringify({ name: "acme", type: "module" }, null, 2) + "\n");
+  setupPortal({ repo: r, name: "Acme", skillDir });
+  // serve.mjs loads notes.js this way; as ESM, notes.js has no `this` and throws.
+  const tools = join(r, "docs", "site", "tools", "x.mjs");
+  const code = `const { createRequire } = require("node:module");
+    const notes = createRequire(${JSON.stringify(tools)})("../lib/notes.js");
+    if (typeof notes.isValidAction !== "function") process.exit(2);`;
+  const run = spawnSync(process.execPath, ["-e", code], { cwd: r, encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
 });
 
 test("defaults the name to the repo folder name", () => {
